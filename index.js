@@ -5,42 +5,51 @@ const port = 3000;
 
 app.use(express.json());
 
-app.post("/notas", (req, res) => {
-    const { nome, notas } = req.body;
+app.get('/saudacao', (req, res) => {
+    const nome = req.query.nome;
 
-    if (!nome || !notas) {
+    if (!nome) {
+        return res.status(400).json({ error: 'Nome é obrigatório' });
+    }
+
+    res.json({ message: `Olá, ${nome}` });
+});
+
+app.post("/imc", (req, res) => {
+    const { nome, idade, altura, peso } = req.body;
+
+    if (!nome || !idade || !altura || !peso) {
         return res.status(400).json({
-            error: "Nome e notas são obrigatórios"
+            error: 'Os dados estão incompletos'
         });
     }
 
-    if (!Array.isArray(notas) || notas.length === 0) {
-        return res.status(400).json({
-            error: "Notas devem ser um array de números"
-        });
-    }
-
-    const notasValidas = notas.map(Number);
-
-    if (notasValidas.some(nota => isNaN(nota))) {
-        return res.status(400).json({
-            error: "Todas as notas devem ser números"
-        });
-    }
-
-    const soma = notasValidas.reduce((acc, nota) => acc + nota, 0);
-    const media = soma / notasValidas.length;
-
-    const situacao = media >= 7 ? "Aprovado" : "Reprovado";
+    const imc = peso / (altura * altura);
 
     res.json({
         nome,
-        media: media.toFixed(2),
-        situacao
+        imc: imc.toFixed(2)
     });
 });
+app.post("/nota", (req, res) => {
+    const { nome, nota1, nota2 } = req.body;
 
+    if (!nome || !nota1 || !nota2) {
+        return res.status(400).json({
+            error: "Nome, nota1 e nota2 são obrigatórios"
+        });
+    }
 
+    const media = (nota1 + nota2) / 2;
+    const status = media >= 7.0 ? "Aprovado" : "Reprovado";
+
+    res.json({
+        nome,
+        nota1,
+        nota2,
+        status
+    });
+});
 
 app.listen(port, () => {
     console.log(`Servidor rodando em http://localhost:${port}`);
