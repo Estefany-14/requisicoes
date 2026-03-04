@@ -5,35 +5,41 @@ const port = 3000;
 
 app.use(express.json());
 
-app.get('/saudacao', (req, res) => {
-    const nome = req.query.nome;
+app.post("/notas", (req, res) => {
+    const { nome, notas } = req.body;
 
-    if (!nome) {
-        return res.status(400).json({ error: 'Nome é obrigatório' });
+    if (!nome || !notas) {
+        return res.status(400).json({
+            error: "Nome e notas são obrigatórios"
+        });
     }
 
-    res.json({ message: `Olá, ${nome}` });
-});
-
-
-
-app.post("/imc", (req, res) => {
-    const { nome, idade, altura, peso } = req.body
-
-    if (!nome || !idade || !altura || !peso) {
-        return res.status(400).json(
-            {
-                error: "Dados incompletos"
-            });
+    if (!Array.isArray(notas) || notas.length === 0) {
+        return res.status(400).json({
+            error: "Notas devem ser um array de números"
+        });
     }
-    const imc = peso / (altura * altura);
+
+    const notasValidas = notas.map(Number);
+
+    if (notasValidas.some(nota => isNaN(nota))) {
+        return res.status(400).json({
+            error: "Todas as notas devem ser números"
+        });
+    }
+
+    const soma = notasValidas.reduce((acc, nota) => acc + nota, 0);
+    const media = soma / notasValidas.length;
+
+    const situacao = media >= 7 ? "Aprovado" : "Reprovado";
 
     res.json({
         nome,
-        imc: imc.toFixed(2)
-    })
-
+        media: media.toFixed(2),
+        situacao
+    });
 });
+
 
 
 app.listen(port, () => {
